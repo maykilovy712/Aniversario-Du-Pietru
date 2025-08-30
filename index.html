@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sloty - Caça-Níqueis</title>
+    <style>
+        /* Estilos gerais */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --item-height: 100px;
+        }
+
+        body {
+            background: url("np2.jpeg") no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Container principal */
+        #main-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Logo */
+        .logo-container {
+            margin-bottom: 30px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .logo {
+            max-width: 350px;
+            height: auto;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.7));
+        }
+
+        /* Caixa laranja do caça-níqueis */
+        #container {
+            background-color: #fd9b03;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+        }
+
+        .start-button {
+            display: block;
+            margin: 30px auto 10px;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: linear-gradient(to bottom, #f9e13d, #f7ce6c);
+            border: none;
+            border-radius: 50px;
+            color: #8B0000;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(to bottom, #f7ce6c, #f9e13d);
+        }
+
+        .start-button:active {
+            transform: translateY(1px);
+        }
+
+        .start-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Janela do caça-níqueis */
+        .window {
+            position: relative;
+            overflow: hidden;
+            height: calc(3 * var(--item-height));
+            border-radius: 10px;
+        }
+
+        .window::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent);
+            z-index: 10;
+        }
+
+        .window::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.4));
+            z-index: 10;
+        }
+
+        .window-border {
+            padding: 5px;
+            background-image: linear-gradient(to bottom, #fcf8ad, #f8f3cd, #f9e13d);
+            box-shadow: 0 6px 4px -5px #eca654 inset;
+            border-radius: 15px;
+        }
+
+        /* Rolos e ícones */
+        .icon {
+            width: 80px;
+            height: var(--item-height);
+            display: block;
+            position: relative;
+        }
+
+        .outer-col {
+            overflow-y: hidden;
+            width: 100px;
+            float: left;
+            background-color: #eee;
+            background-image: linear-gradient(#16013c, #741a5e, #430155, #16013c);
+            height: calc(var(--item-height) * 3);
+            border-radius: 5px;
+        }
+
+        .outer-spacer {
+            width: 8px;
+            height: 100%;
+            float: left;
+            border-right: 2px solid #f7ce6c38;
+            background-image: linear-gradient(#be4d01, #893802);
+        }
+
+        .col {
+            padding: 0 10px;
+            will-change: transform;
+            transform: translateY(calc(-100% + var(--item-height) * 3));
+        }
+
+        .col img {
+            width: 100%;
+            height: auto;
+            margin: 10px 0;
+            position: relative;
+            z-index: 3;
+            transition: transform 0.2s;
+        }
+
+        .col img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Efeito de sombra atrás dos itens */
+        .col .icon::after {
+            content: "";
+            display: block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1px;
+            height: 1px;
+            background-color: white;
+            box-shadow: 0 0 35px 30px rgba(12, 0, 14, 0.69);
+            z-index: 2;
+            border-radius: 100%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Animações de giro */
+        #container.spinning .outer-col:nth-of-type(2) .col {
+            animation-delay: 0.01s;
+        }
+
+        #container.spinning .outer-col:nth-of-type(3) .col {
+            animation-delay: 0.02s;
+        }
+
+        #container.spinning .outer-col:nth-of-type(4) .col {
+            animation-delay: 0.03s;
+        }
+
+        #container.spinning .outer-col:nth-of-type(5) .col {
+            animation-delay: 0.04s;
+        }
+
+        #container.spinning .col {
+            animation-name: scroll;
+            animation-iteration-count: 1;
+            animation-timing-function: cubic-bezier(.65, .97, .72, 1);
+        }
+
+        @keyframes scroll {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        /* Rodapé */
+        footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        /* Efeitos de vitória */
+        .win-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .win-text {
+            font-size: 5em;
+            font-weight: bold;
+            color: gold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            transform: scale(0);
+            transition: transform 0.5s;
+        }
+
+        /* Sistema de tentativas (oculto) */
+        .attempts-counter {
+            display: none;
+        }
+
+        .message-display {
+            color: white;
+            font-size: 1.3em;
+            margin-top: 15px;
+            text-align: center;
+            min-height: 40px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Popup de vitória */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #0a2a5f, #1a5f9e);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            border: 3px solid gold;
+            position: relative;
+        }
+
+        .popup-content h2 {
+            color: gold;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .popup-content p {
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .game-cover {
+            width: 250px;
+            height: auto;
+            border-radius: 10px;
+            margin: 15px auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #f8f8f8;
+        }
+
+        .key-display {
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 1.3em;
+            color: #0f0;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            border: 1px solid #333;
+        }
+
+        .close-popup {
+            background: linear-gradient(to bottom, #f9e13d, #f7ce6c);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: #8B0000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .close-popup:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Responsividade */
+        @media (max-width: 900px) {
+            #container {
+                padding: 20px;
+            }
+            
+            .outer-col {
+                width: 80px;
+            }
+            
+            :root {
+                --item-height: 80px;
+            }
+            
+            .logo {
+                max-width: 280px;
+            }
+            
+            .popup-content {
+                padding: 20px;
+            }
+            
+            .popup-content h2 {
+                font-size: 2em;
+            }
+            
+            .game-cover {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            #container {
+                padding: 15px;
+            }
+            
+            .outer-col {
+                width: 60px;
+            }
+            
+            :root {
+                --item-height: 60px;
+            }
+            
+            .logo {
+                max-width: 220px;
+                height: auto;
+                filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.7));
+                background: none;
+                border: none;
+                display: block;
+            }
+            
+            .start-button {
+                padding: 12px 30px;
+                font-size: 1.2em;
+            }
+            
+            .message-display {
+                font-size: 1.1em;
+            }
+            
+            .popup-content {
+                padding: 15px;
+            }
+            
+            .popup-content h2 {
+                font-size: 1.7em;
+            }
+            
+            .game-cover {
+                width: 180px;
+            }
+            
+            .key-display {
+                font-size: 1.1em;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="main-container">
+        <div class="logo-container">
+            <img src="np3.png" alt="Logo PN" class="logo">
+        </div>
+        
+        <div class="attempts-counter">Tentativas: <span id="attempts-count">0</span>/5</div>
+        <div class="message-display" id="message">Boa sorte! Gire para jogar!</div>
+
+        <div id="container">
+            <div class="window-border">
+                <div class="window">
+                    <div class="outer-spacer"></div>
+                    <div class="outer-col">
+                        <div class="col"></div>
+                    </div>
+                    <div class="outer-spacer"></div>
+                    <div class="outer-col">
+                        <div class="col"></div>
+                    </div>
+                    <div class="outer-spacer"></div>
+                    <div class="outer-col">
+                        <div class="col"></div>
+                    </div>
+                    <div class="outer-spacer"></div>
+                    <div class="outer-col">
+                        <div class="col"></div>
+                    </div>
+                    <div class="outer-spacer"></div>
+                    <div class="outer-col">
+                        <div class="col"></div>
+                    </div>
+                    <div class="outer-spacer"></div>
+                </div>
+            </div>
+
+            <input type="button" onclick="spin(this)" class="start-button" value="Girar"/>
+        </div>
+        
+        <footer>
+            Caça-Níqueis PN - Divirta-se com responsabilidade
+        </footer>
+    </div>
+
+    <!-- Popup de vitória -->
+    <div class="popup-overlay" id="win-popup">
+        <div class="popup-content">
+            <h2>Parabéns lindao!</h2>
+            <p>Você acaba de desbloquear um prêmio</p>
+            
+            <img src="https://cdn.akamai.steamstatic.com/steam/apps/990080/header.jpg?t=1695072156" alt="Hogwarts Legacy" class="game-cover">
+            
+            <p>Hogwarts Legacy - Edição Deluxe</p>
+            
+            <div class="key-display">
+                CHAVE: HTEFH-E32YZ-028GK
+            </div>
+            
+            <p>Use esta chave na Steam para resgatar seu jogo</p>
+            
+            <button class="close-popup" onclick="closePopup()">Fechar</button>
+        </div>
+    </div>
+
+    <div class="win-effect">
+        <div class="win-text">GRANDE PRÊMIO!</div>
+    </div>
+
+    <script>
+        const ICONS = [
+            'apple', 'apricot', 'banana', 'big_win', 'cherry', 'grapes', 'lemon', 'lucky_seven', 'orange', 'pear', 'strawberry', 'watermelon',
+        ];
+
+        // Caminhos corrigidos para os arquivos PNG na pasta "items"
+        const iconUrls = {
+            'apple': './items/apple.png',
+            'apricot': './items/apricot.png',
+            'banana': './items/banana.png',
+            'big_win': './items/big_win.png',
+            'cherry': './items/cherry.png',
+            'grapes': './items/grapes.png',
+            'lemon': './items/lemon.png',
+            'lucky_seven': './items/lucky_seven.png',
+            'orange': './items/orange.png',
+            'pear': './items/pear.png',
+            'strawberry': './items/strawberry.png',
+            'watermelon': './items/watermelon.png',
+        };
+
+        // Mensagens para cada tentativa
+        const MESSAGES = [
+            "Vamos lá mano",
+            "ta quase na gnose",
+            "A sorte está chegando...",
+            "Bora ver",
+            "Nossa cara, se é pessimo",
+            "JACKPOT!"
+        ];
+
+        /**
+         * @type {number} The minimum spin time in seconds
+         */
+        const BASE_SPINNING_DURATION = 2.7;
+
+        /**
+         * @type {number} The additional duration to the base duration for each row (in seconds).
+         * It makes the typical effect that the first reel ends, then the second, and so on...
+         */
+        const COLUMN_SPINNING_DURATION = 0.3;
+
+        var cols;
+        var attempts = 0;
+        var hasWon = false;
+
+        window.addEventListener('DOMContentLoaded', function(event) {
+            cols = document.querySelectorAll('.col');
+            setInitialItems();
+            updateAttemptsDisplay();
+        });
+
+        function setInitialItems() {
+            let baseItemAmount = 40;
+
+            for (let i = 0; i < cols.length; ++i) {
+                let col = cols[i];
+                let amountOfItems = baseItemAmount + (i * 3); // Increment the amount for each column
+                let elms = '';
+                let firstThreeElms = '';
+
+                for (let x = 0; x < amountOfItems; x++) {
+                    let icon = getRandomIcon();
+                    let item = '<div class="icon" data-item="' + icon + '"><img src="' + iconUrls[icon] + '" alt="' + icon + '"></div>';
+                    elms += item;
+
+                    if (x < 3) firstThreeElms += item; // Backup the first three items because the last three must be the same
+                }
+                col.innerHTML = elms + firstThreeElms;
+            }
+        }
+
+        /**
+         * Called when the start-button is pressed.
+         *
+         * @param elem The button itself
+         */
+        function spin(elem) {
+            if (hasWon) {
+                return; // Não faz nada se já ganhou
+            }
+            
+            attempts++;
+            updateAttemptsDisplay();
+            
+            let duration = BASE_SPINNING_DURATION + randomDuration();
+
+            for (let col of cols) { // set the animation duration for each column
+                duration += COLUMN_SPINNING_DURATION + randomDuration();
+                col.style.animationDuration = duration + "s";
+            }
+
+            // disable the start-button
+            elem.setAttribute('disabled', true);
+
+            // set the spinning class so the css animation starts to play
+            document.getElementById('container').classList.add('spinning');
+
+            // set the result delayed
+            window.setTimeout(function() {
+                if (attempts >= 5) {
+                    setForcedBigWin(); // Força o big win na quinta tentativa
+                    hasWon = true;
+                } else {
+                    setResult(); // Resultado normal para as primeiras tentativas
+                }
+            }, BASE_SPINNING_DURATION * 1000 / 2);
+
+            window.setTimeout(function () {
+                // after the spinning is done, remove the class and enable the button again
+                document.getElementById('container').classList.remove('spinning');
+                
+                if (!hasWon) {
+                    elem.removeAttribute('disabled');
+                }
+                
+                // Mostra efeito de vitória e popup se for a quinta tentativa
+                if (attempts >= 5) {
+                    showWinEffect();
+                    setTimeout(showWinPopup, 1500);
+                }
+            }.bind(elem), duration * 1000);
+        }
+
+        /**
+         * Sets the result items at the beginning and the end of the columns
+         */
+        function setResult() {
+            for (let col of cols) {
+                // generate 3 random items
+                let results = [
+                    getRandomIcon(),
+                    getRandomIcon(),
+                    getRandomIcon()
+                ];
+
+                let icons = col.querySelectorAll('.icon img');
+                // replace the first and last three items of each column with the generated items
+                for (let x = 0; x < 3; x++) {
+                    icons[x].setAttribute('src', iconUrls[results[x]]);
+                    icons[(icons.length - 3) + x].setAttribute('src', iconUrls[results[x]]);
+                }
+            }
+        }
+        
+        /**
+         * Sets forced big win on all columns
+         */
+        function setForcedBigWin() {
+            for (let col of cols) {
+                let icons = col.querySelectorAll('.icon img');
+                
+                // replace the first and last three items of each column with big_win
+                for (let x = 0; x < 3; x++) {
+                    icons[x].setAttribute('src', iconUrls['big_win']);
+                    icons[(icons.length - 3) + x].setAttribute('src', iconUrls['big_win']);
+                }
+            }
+        }
+
+        function getRandomIcon() {
+            return ICONS[Math.floor(Math.random() * ICONS.length)];
+        }
+
+        /**
+         * @returns {number} 0.00 to 0.09 inclusive
+         */
+        function randomDuration() {
+            return Math.floor(Math.random() * 10) / 100;
+        }
+        
+        // Atualiza o display de tentativas
+        function updateAttemptsDisplay() {
+            document.getElementById('attempts-count').textContent = attempts;
+            
+            // Mostra mensagem de acordo com o número de tentativas
+            let messageIndex = Math.min(attempts, MESSAGES.length - 1);
+            document.getElementById('message').textContent = MESSAGES[messageIndex];
+        }
+        
+        // Efeito de vitória
+        function showWinEffect() {
+            const winEffect = document.querySelector('.win-effect');
+            const winText = document.querySelector('.win-text');
+            
+            winEffect.style.opacity = '1';
+            winText.style.transform = 'scale(1)';
+            
+            setTimeout(() => {
+                winEffect.style.opacity = '0';
+                winText.style.transform = 'scale(0)';
+            }, 3000);
+        }
+        
+        // Mostra o popup de vitória
+        function showWinPopup() {
+            document.getElementById('win-popup').classList.add('active');
+        }
+        
+        // Fecha o popup de vitória
+        function closePopup() {
+            document.getElementById('win-popup').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
